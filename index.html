@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi libro del clima</title>
+<style>
+  :root{--ink:#2b2340;--paper:#fffaf0;--edge:#f1e4c8;--accent:#ff8a3d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 20% 10%,#ffe9b8 0,#ffd6a5 30%,#f7b9a1 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px;overflow:hidden;user-select:none}
+  .book{width:min(1100px,100%);height:min(680px,calc(100vh - 110px));background:var(--paper);border-radius:28px;position:relative;overflow:hidden;
+    box-shadow:0 0 0 10px #fff,0 0 0 14px var(--edge),0 30px 60px rgba(80,40,20,.35)}
+  .page{position:absolute;inset:0;display:grid;grid-template-columns:1.15fr 1fr;opacity:0;pointer-events:none;transform:translateX(40px);transition:all .45s cubic-bezier(.2,.8,.2,1)}
+  .page.active{opacity:1;pointer-events:auto;transform:none}
+  .scene{position:relative;overflow:hidden;cursor:pointer;border-right:4px dashed var(--edge)}
+  .text{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:36px 42px}
+  .tag{display:inline-block;align-self:flex-start;background:var(--ink);color:#fff;font-size:17px;letter-spacing:.06em;text-transform:uppercase;padding:6px 16px;border-radius:99px}
+  h1{font-size:clamp(38px,5vw,64px);line-height:1.02;font-weight:800}
+  .sentence{font-size:clamp(21px,2.3vw,29px);line-height:1.32}
+  .question{font-size:clamp(19px,2vw,25px);background:#fff1d6;border-radius:18px;padding:12px 16px;border-left:8px solid var(--accent)}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:18px;padding:11px 20px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 5px 0 #d9c7a3}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #d9c7a3}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 5px 0 #c9621f}
+  .hint{font-size:16px;opacity:.6}
+  .nav{display:flex;align-items:center;gap:18px;margin-top:18px}
+  .arrow{width:64px;height:64px;border-radius:50%;border:0;font-size:32px;cursor:pointer;background:#fff;box-shadow:0 5px 0 #d9a58a;color:var(--ink)}
+  .arrow:disabled{opacity:.35;cursor:default}
+  .dots{display:flex;gap:8px}
+  .dot{width:14px;height:14px;border-radius:50%;background:#fff;opacity:.6;cursor:pointer;border:0}
+  .dot.on{opacity:1;background:var(--ink);transform:scale(1.25)}
+
+  .big{position:absolute;line-height:1}
+  .clock{position:absolute;top:16px;left:16px;z-index:6;background:#fff;border-radius:99px;padding:6px 16px;font-weight:800;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+  .mia{position:absolute;bottom:14px;font-size:120px;z-index:5;line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
+  .bob{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+
+  .s-cover{background:linear-gradient(#8fd3ff,#d4f0ff)}
+  .s-sun{background:linear-gradient(#ffe27a,#bfe8ff)}
+  .sunwrap{position:absolute;right:8%;top:10%;width:240px;height:240px}
+  .rays{position:absolute;inset:0;animation:spin 14s linear infinite}
+  .rays i{position:absolute;left:50%;top:50%;width:16px;height:120px;margin-left:-8px;margin-top:-120px;transform-origin:50% 100%;background:linear-gradient(#ffb800,transparent);border-radius:8px}
+  .core{position:absolute;inset:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#ffc93c 55%,#ff9f1c);box-shadow:0 0 60px #ffd84d;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.06)}}
+  .s-cloud{background:linear-gradient(#8fb8d8,#d6e9f5)}
+  .cloud{position:absolute;font-size:150px;animation:drift linear infinite}
+  @keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(720px)}}
+  .s-rain{background:linear-gradient(#7b8ea8,#b8c6d6)}
+  .drop{position:absolute;top:-30px;width:6px;height:26px;border-radius:3px;background:linear-gradient(transparent,#2f6bd6);animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(760px)}}
+  .s-wind{background:linear-gradient(#a8e0ff,#e6f7ff)}
+  .tree{position:absolute;bottom:10px;right:4%;font-size:200px;transform-origin:50% 100%;animation:sway 1.6s ease-in-out infinite}
+  .leaf{position:absolute;font-size:44px;animation:blow linear infinite}
+  .gust{position:absolute;height:6px;border-radius:3px;background:rgba(255,255,255,.9);animation:blow linear infinite}
+  .cap{position:absolute;font-size:60px;animation:capfly 3s ease-in-out infinite}
+  @keyframes capfly{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(420px,-260px) rotate(720deg);opacity:0}}
+  @keyframes sway{50%{transform:rotate(-7deg)}}
+  @keyframes blow{from{transform:translateX(-120px) rotate(0)}to{transform:translateX(760px) rotate(540deg)}}
+  .s-storm{background:linear-gradient(#2c2840,#5a5478)}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 4s infinite}
+  @keyframes flash{0%,88%,100%{opacity:0}90%{opacity:.85}92%{opacity:0}94%{opacity:.6}}
+  .bolt{position:absolute;left:28%;top:30%;font-size:150px;animation:boltA 4s infinite}
+  @keyframes boltA{0%,87%,100%{opacity:.15}90%,95%{opacity:1}}
+  .window{position:absolute;right:8%;bottom:40px;width:230px;height:230px;border-radius:20px;background:#ffe9a8;border:12px solid #8a5a3c;display:flex;align-items:flex-end;justify-content:center;font-size:110px;box-shadow:0 0 50px rgba(255,220,120,.6)}
+  .s-rainbow{background:linear-gradient(#9fdcff,#e9f8ff)}
+  .rb{position:absolute;left:50%;bottom:-200px;width:560px;height:560px;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle,transparent 46%,#8b5cf6 46%,#8b5cf6 51%,#3b82f6 51%,#3b82f6 56%,#22c55e 56%,#22c55e 61%,#facc15 61%,#facc15 66%,#fb923c 66%,#fb923c 71%,#ef4444 71%,#ef4444 76%,transparent 76%);animation:grow 1.4s ease-out both}
+  @keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .s-night{background:linear-gradient(#1d2a5a,#41508f)}
+  .star{position:absolute;color:#fff7c2;font-size:22px;animation:tw 2s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.2}}
+  .strip{position:absolute;left:5%;right:5%;top:42%;display:flex;justify-content:space-between;background:rgba(255,255,255,.92);border-radius:24px;padding:12px 10px}
+  .strip div{text-align:center;font-size:52px;line-height:1;opacity:0;animation:appear .5s forwards}
+  .strip small{display:block;font-size:14px;font-weight:800;margin-top:4px;color:var(--ink)}
+  @keyframes appear{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+  @media (max-width:760px){.page{grid-template-columns:1fr;grid-template-rows:1fr auto}.scene{border-right:0;border-bottom:4px dashed var(--edge)}
+    .text{padding:16px 18px;gap:10px}.mia{font-size:80px}.strip div{font-size:34px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="book">
+
+  <section class="page" data-sound="chime" data-say="Mía y el día de los muchos climas. Un cuento para descubrir que el clima puede cambiar en un mismo día.">
+    <div class="scene s-cover">
+      <div class="big" style="left:8%;top:10%;font-size:130px">☀️</div>
+      <div class="big" style="left:40%;top:6%;font-size:110px">☁️</div>
+      <div class="big" style="right:6%;top:30%;font-size:110px">🌧️</div>
+      <div class="big" style="right:10%;bottom:6%;font-size:100px">🌈</div>
+      <div class="mia bob" style="left:14%">👧🏽</div>
+    </div>
+    <div class="text">
+      <span class="tag">Cuento · Preprimario</span>
+      <h1>Mía y el día de los muchos climas</h1>
+      <p class="sentence">Un cuento para descubrir que el clima puede <b>cambiar</b> en un mismo día.</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="next">Empezar ➜</button></div>
+      <p class="hint">Flechas del teclado o deslizar para pasar la página.</p>
+    </div>
+  </section>
+
+  <section class="page" data-sound="sun" data-say="Por la mañana, Mía abrió la ventana. ¡El sol brillaba y hacía calor! Mía se puso su gorra roja y salió a jugar. ¿Cómo estaba el clima en la mañana?">
+    <div class="scene s-sun">
+      <div class="clock">🕖 Mañana</div>
+      <div class="sunwrap"><div class="rays" id="rays"></div><div class="core"></div></div>
+      <div class="mia bob" style="left:14%">👧🏽</div>
+      <div class="big" style="left:24%;bottom:118px;font-size:54px;z-index:6">🧢</div>
+    </div>
+    <div class="text">
+      <span class="tag">1 · Por la mañana</span>
+      <p class="sentence">Por la mañana, Mía abrió la ventana. ¡El <b>sol</b> brillaba y hacía calor!</p>
+      <p class="sentence">Mía se puso su <b>gorra</b> roja y salió a jugar.</p>
+      <p class="question">¿Cómo estaba el clima en la mañana?</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="cloud" data-say="Un ratito después, llegaron unas nubes grandes y taparon el sol. ¿A dónde se fue el sol?, preguntó Mía. Las nubes son suaves, como el algodón. ¿Qué tapó el sol?">
+    <div class="scene s-cloud">
+      <div class="clock">🕙 Media mañana</div>
+      <div class="big" style="right:12%;top:14%;font-size:110px;opacity:.5">☀️</div>
+      <div class="cloud" style="top:10%;animation-duration:16s">☁️</div>
+      <div class="cloud" style="top:30%;animation-duration:22s;animation-delay:-9s;font-size:180px">☁️</div>
+      <div class="mia bob" style="left:40%">🙋🏽‍♀️</div>
+    </div>
+    <div class="text">
+      <span class="tag">2 · Más tarde</span>
+      <p class="sentence">Un ratito después, llegaron unas <b>nubes</b> grandes y taparon el sol.</p>
+      <p class="sentence">—¿A dónde se fue el sol? —preguntó Mía. Las nubes son <b>suaves</b>, como el algodón.</p>
+      <p class="question">¿Qué tapó el sol?</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="wind" data-say="Al mediodía empezó a soplar el viento. ¡Fiuuu! Las hojas bailaban y la gorra de Mía salió volando. ¿Qué se llevó el viento?">
+    <div class="scene s-wind" id="windScene">
+      <div class="clock">🕛 Mediodía</div>
+      <div class="tree">🌳</div>
+      <div class="mia" style="left:10%">🏃🏽‍♀️</div>
+      <div class="cap" style="left:22%;bottom:150px">🧢</div>
+    </div>
+    <div class="text">
+      <span class="tag">3 · Al mediodía</span>
+      <p class="sentence">Al mediodía empezó a soplar el <b>viento</b>. ¡Fiuuu!</p>
+      <p class="sentence">Las hojas bailaban y la gorra de Mía… ¡salió volando!</p>
+      <p class="question">¿Qué se llevó el viento? ¡Sopla como el viento!</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="rain" data-say="Por la tarde empezó a llover. Plic, plic, plic. Mía abrió su paraguas amarillo y se puso sus botas para saltar en los charcos. ¿Qué usó Mía para la lluvia?">
+    <div class="scene s-rain" id="rainScene">
+      <div class="clock">🕑 Tarde</div>
+      <div class="big" style="left:50%;top:2%;transform:translateX(-50%);font-size:190px;z-index:2">☁️</div>
+      <div class="mia" style="left:30%">🧍🏽‍♀️</div>
+      <div class="big" style="left:26%;bottom:150px;font-size:110px;z-index:6">☂️</div>
+    </div>
+    <div class="text">
+      <span class="tag">4 · Por la tarde</span>
+      <p class="sentence">Por la tarde empezó a <b>llover</b>. ¡Plic, plic, plic!</p>
+      <p class="sentence">Mía abrió su <b>paraguas</b> amarillo y se puso sus <b>botas</b> para saltar en los charcos.</p>
+      <p class="question">¿Qué usó Mía para la lluvia?</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="thunder" data-say="De pronto, ¡bum! Sonó un trueno y el cielo se puso oscuro. Era una tormenta. Mía entró rápido a la casa con su mamá, a un lugar seguro. ¿Qué hacemos cuando hay tormenta?">
+    <div class="scene s-storm">
+      <div class="flash"></div>
+      <div class="clock">🕒 Tarde</div>
+      <div class="big" style="left:6%;top:14%;font-size:130px">🌩️</div>
+      <div class="bolt">⚡</div>
+      <div class="window">👩🏽‍👧🏽</div>
+    </div>
+    <div class="text">
+      <span class="tag">5 · De pronto…</span>
+      <p class="sentence">De pronto, ¡BUM! Sonó un trueno y el cielo se puso oscuro. Era una <b>tormenta</b>.</p>
+      <p class="sentence">Mía entró rápido a la casa con su mamá, a un <b>lugar seguro</b>.</p>
+      <p class="question">¿Qué hacemos cuando hay tormenta?</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="rainbow" data-say="Cuando la tormenta pasó, el sol volvió a salir. Y en el cielo apareció un arcoíris de muchos colores. ¡Qué bonito!, gritó Mía. ¿Cuántos colores ves?">
+    <div class="scene s-rainbow">
+      <div class="clock">🕔 Atardecer</div>
+      <div class="rb" id="rb"></div>
+      <div class="big" style="right:8%;top:12%;font-size:90px">🌤️</div>
+      <div class="mia bob" style="left:42%">🙌🏽</div>
+    </div>
+    <div class="text">
+      <span class="tag">6 · Al atardecer</span>
+      <p class="sentence">Cuando la tormenta pasó, el sol volvió a salir…</p>
+      <p class="sentence">¡Y en el cielo apareció un <b>arcoíris</b> de muchos colores! —¡Qué bonito! —gritó Mía.</p>
+      <p class="question">¿Cuántos colores ves? ¡Vamos a contarlos!</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button><button class="btn" data-act="sound">🎵 Sonido</button></div>
+    </div>
+  </section>
+
+  <section class="page" data-sound="chime" data-say="En la noche, Mía le contó a su abuela: ¡Abuela, hoy el clima cambió muchas veces! En la mañana hubo sol, luego nubes, viento, lluvia, una tormenta y al final un arcoíris. La abuela sonrió: Así es, Mía. Un día puede empezar con un clima y terminar con otro. Por eso siempre miramos el cielo. ¿El clima fue igual todo el día?">
+    <div class="scene s-night" id="nightScene">
+      <div class="clock">🕗 Noche</div>
+      <div class="big" style="right:8%;top:8%;font-size:90px">🌙</div>
+      <div class="strip" id="strip"></div>
+      <div class="mia" style="left:16%">👧🏽</div>
+      <div class="mia" style="left:44%">👵🏽</div>
+    </div>
+    <div class="text">
+      <span class="tag">7 · En la noche</span>
+      <p class="sentence">En la noche, Mía le contó a su abuela: —¡Hoy el clima <b>cambió muchas veces</b>!</p>
+      <p class="sentence">—Así es, Mía. Un día puede empezar con un clima y terminar con otro. Por eso siempre miramos el cielo.</p>
+      <p class="question">¿El clima fue igual todo el día? ¿Qué clima hubo en la mañana? ¿Y en la tarde?</p>
+      <div class="btns"><button class="btn primary" data-act="say">🔊 Escuchar</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="nav">
+  <button class="arrow" id="prev" aria-label="Página anterior">◀</button>
+  <div class="dots" id="dots"></div>
+  <button class="arrow" id="next" aria-label="Página siguiente">▶</button>
+  <button class="btn" id="stopBtn">⏹ Parar voz</button>
+  <button class="btn" id="autoBtn">🔇 Lectura automática: NO</button>
+</div>
+
+<script>
+{
+let voice=null;
+const pickVoice=()=>{const v=speechSynthesis.getVoices();voice=v.find(x=>/es[-_](DO|MX|US|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+const say=t=>{if(!t||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'es-ES';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u);};
+let ctx;
+const ac=()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;};
+const noise=(sec,brown)=>{const c=ac(),b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}
+  const s=c.createBufferSource();s.buffer=b;return s;};
+const env=(g,t0,a,h,r,p)=>{g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(p,t0+a);g.gain.setValueAtTime(p,t0+a+h);g.gain.linearRampToValueAtTime(0,t0+a+h+r);};
+const tone=(f,t,dur,vol,type)=>{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);env(g,t,.02,dur*.3,dur*.7,vol);o.start(t);o.stop(t+dur+.05);};
+const sounds={
+  chime(){const t=ac().currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.15,.6,.2));},
+  sun(){const t=ac().currentTime;[392,494,587,784,988].forEach((f,i)=>tone(f,t+i*.12,.8,.16,'triangle'));},
+  cloud(){const t=ac().currentTime;[262,330,392].forEach(f=>tone(f,t,2.5,.08));},
+  rainbow(){const t=ac().currentTime;[523,587,659,698,784,880,988].forEach((f,i)=>tone(f,t+i*.13,.5,.15));},
+  rain(){const c=ac(),s=noise(5),hp=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;hp.type='highpass';hp.frequency.value=1200;s.connect(hp);hp.connect(g);g.connect(c.destination);env(g,t,.6,3.4,1,.22);s.start(t);for(let i=0;i<22;i++)tone(1400+Math.random()*1600,t+Math.random()*4.5,.08,.06);},
+  wind(){const c=ac(),s=noise(5),bp=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),t=c.currentTime;bp.type='bandpass';bp.frequency.value=500;bp.Q.value=1.2;lfo.frequency.value=.35;lg.gain.value=350;lfo.connect(lg);lg.connect(bp.frequency);s.connect(bp);bp.connect(g);g.connect(c.destination);env(g,t,1,2.8,1.2,.45);s.start(t);lfo.start(t);lfo.stop(t+5);},
+  thunder(){const c=ac(),s=noise(4,true),lp=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;lp.type='lowpass';lp.frequency.value=180;s.connect(lp);lp.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.05);g.gain.exponentialRampToValueAtTime(.3,t+.6);g.gain.linearRampToValueAtTime(.7,t+.9);g.gain.exponentialRampToValueAtTime(.001,t+3.8);s.start(t);}
+};
+const play=n=>{try{sounds[n]&&sounds[n]()}catch(e){}};
+
+const rays=document.getElementById('rays');
+for(let i=0;i<12;i++){const r=document.createElement('i');r.style.transform=`rotate(${i*30}deg)`;rays.appendChild(r);}
+const rainScene=document.getElementById('rainScene');
+for(let i=0;i<46;i++){const d=document.createElement('span');d.className='drop';d.style.left=Math.random()*100+'%';d.style.animationDuration=(.6+Math.random()*.6)+'s';d.style.animationDelay=(-Math.random()*1.5)+'s';rainScene.appendChild(d);}
+const windScene=document.getElementById('windScene');
+['🍃','🍂','🍃','🍁','🍃','🍂'].forEach((l,i)=>{const e=document.createElement('span');e.className='leaf';e.textContent=l;e.style.top=(10+i*13)+'%';e.style.animationDuration=(2.4+Math.random()*2)+'s';e.style.animationDelay=(-Math.random()*3)+'s';windScene.appendChild(e);});
+for(let i=0;i<6;i++){const g=document.createElement('span');g.className='gust';g.style.top=(12+i*15)+'%';g.style.width=(60+Math.random()*90)+'px';g.style.animationDuration=(1.3+Math.random())+'s';g.style.animationDelay=(-Math.random()*2)+'s';windScene.appendChild(g);}
+const night=document.getElementById('nightScene');
+for(let i=0;i<18;i++){const s=document.createElement('span');s.className='star';s.textContent='✦';s.style.left=Math.random()*95+'%';s.style.top=Math.random()*35+'%';s.style.animationDelay=Math.random()*2+'s';night.appendChild(s);}
+const day=[['☀️','Mañana'],['☁️','Nubes'],['🌬️','Viento'],['🌧️','Lluvia'],['⛈️','Tormenta'],['🌈','Arcoíris']];
+const strip=document.getElementById('strip');
+const fillStrip=()=>{strip.innerHTML=day.map((d,i)=>`<div style="animation-delay:${.3+i*.45}s">${d[0]}<small>${d[1]}</small></div>`).join('');};
+
+const pages=[...document.querySelectorAll('.page')],dots=document.getElementById('dots');let cur=0;
+let auto=false;
+const stopVoice=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();};
+document.getElementById('stopBtn').onclick=stopVoice;
+document.getElementById('autoBtn').onclick=e=>{auto=!auto;e.currentTarget.textContent=auto?'🔊 Lectura automática: SÍ':'🔇 Lectura automática: NO';if(!auto)stopVoice();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stopVoice();});
+pages.forEach((_,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Página '+i);b.onclick=()=>go(i);dots.appendChild(b);});
+function go(i){if(i<0||i>=pages.length)return;cur=i;
+  pages.forEach((p,j)=>p.classList.toggle('active',j===i));[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===pages.length-1;
+  const rb=document.getElementById('rb');rb.style.animation='none';rb.offsetHeight;rb.style.animation='';
+  if(i===pages.length-1)fillStrip();
+  stopVoice();if(auto)setTimeout(()=>say(pages[i].dataset.say),350);}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+let sx=null;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1));sx=null;});
+pages.forEach(p=>{p.querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.act;
+  if(a==='say')say(p.dataset.say);if(a==='sound')play(p.dataset.sound);if(a==='next'){play('chime');go(cur+1);}});
+  const sc=p.querySelector('.scene');if(sc)sc.onclick=()=>play(p.dataset.sound);});
+go(0);
+}
+</script>
+</body>
+</html>
